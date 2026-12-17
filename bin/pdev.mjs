@@ -10,7 +10,7 @@
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -46,6 +46,8 @@ function list() {
 		console.log("  • " + name.padEnd(30) + range.padEnd(12) + (installed ? "installed " + installed : "NOT INSTALLED"));
 	}
 	console.log("  • " + "pdev providers".padEnd(30) + "nexum (Dialagram router, fronts MiniMax models)");
+	console.log("  • " + "pdev minimax".padEnd(30) + "minimax-api: multi-key pool, retry-after, relay headers, region");
+	console.log("  • " + "pdev mcode runtime".padEnd(30) + "session store/load, runaway guard, /goal, /btw, /review");
 	console.log("  • " + "pdev look".padEnd(30) + "Claude Code theme and chrome");
 	console.log("  • " + "pdev modes".padEnd(30) + "chat, plan, dev, general, ops, secops (Ctrl+Tab)");
 	console.log("  • " + "pdev playbooks".padEnd(30) + "playbook-reader, playbook-author + 2 bundled playbooks");
@@ -69,7 +71,11 @@ function doctor() {
 	const agentDir = process.env.PI_CODING_AGENT_DIR || join(process.env.HOME ?? "", ".pi", "agent");
 	const settings = readJson(join(agentDir, "settings.json"));
 	const packages = settings?.packages ?? [];
-	const installed = packages.some((entry) => typeof entry === "string" && entry.includes("pdev"));
+	const installed = packages.some(
+		(entry) =>
+			typeof entry === "string" &&
+			(entry.includes("pdev") || entry.includes("cast-iron") || resolve(agentDir, entry) === resolve(root)),
+	);
 	console.log("pi settings: " + (installed ? "pdev is registered" : "pdev is NOT registered in " + join(agentDir, "settings.json")));
 	if (!installed) problems.push("install the bundle with: pi install " + root);
 
@@ -86,8 +92,8 @@ function install() {
 	console.log("Install this bundle into pi:");
 	console.log("  pi install " + root);
 	console.log("");
-	console.log("From a git checkout:");
-	console.log("  pi install git:github.com/jhonburn-villamor/pdev");
+	console.log("From the cast-iron fork:");
+	console.log("  pi install git:github.com/algochad/cast-iron");
 }
 
 const command = process.argv[2] ?? "list";

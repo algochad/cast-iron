@@ -1,17 +1,27 @@
-# pdev — Forge
+# cast-iron — Forge
 
 One pi plugin that bundles the whole toolchain, so `pi` behaves like your
 Claude Code setup: sub-agents, plan mode, MCP, codemode, ponytail, OpenSpec,
-the Nexum (Dialagram) router with MiniMax on top of it, the playbooks plugin,
-and the Forge look — a white-and-orange theme with the FORGE
-wordmark over the welcome box.
+the Nexum (Dialagram) router, the native MiniMax API provider with multi-key
+rotation, the mcode runtime features ported to pi, the playbooks plugin, and
+the Forge look — a white-and-orange theme with the FORGE wordmark over the
+welcome box.
+
+`cast-iron` is a fork of
+[`jhonburn-villamor/pdev`](https://github.com/jhonburn-villamor/pdev) targeting
+the packaged pi 1.8.0. The `pi/` directory is a git submodule pointing at the
+[`algochad/pi`](https://github.com/algochad/pi) fork of
+[`earendil-works/pi`](https://github.com/earendil-works/pi). All of the
+bundle's own extensions are native TypeScript/JS under `extensions/`; the
+third-party plugins stay declared as npm dependencies.
 
 Start a session with `forge` and it comes up branded; `pi` works the same,
 just without the wordmark.
 
 ```bash
-pi install git:github.com/jhonburn-villamor/pdev   # from git
-pi install "$(pwd)"                               # from a checkout
+pi install git:github.com/algochad/cast-iron   # from the cast-iron fork
+pi install "$(pwd)"                            # from a checkout
+git submodule update --init pi                 # optional: the pi fork source
 ```
 
 Put the helper commands on `PATH` (`~/.local/bin` is already on it):
@@ -25,13 +35,19 @@ ln -sfn "$(pwd)/bin/pdev.mjs"  ~/.local/bin/pdev
 
 Two follow-up steps keep pi quiet and give you models.
 
-**1. Credentials.** The bundle registers the `nexum` router and pi's built-in
-`minimax` provider, but neither works until it has a key:
+**1. Credentials.** The bundle registers the `nexum` router and the native
+`minimax-api` provider (pi's built-in `minimax` provider stays untouched), but
+neither works until it has a key:
 
 ```bash
 /login nexum              # inside pi: paste a Dialagram key (dgr_…), validated against /v1/models
+/login minimax-api        # inside pi: paste a MiniMax key for the multi-key mcode provider
 pi auth login minimax --api-key   # pi's built-in MiniMax provider
 ```
+
+`/minimax keys add <key> [name]` adds extra keys to the mcode-style rotation
+pool without logging out; `MINIMAX_API_KEYS` accepts a comma/space separated
+list as an alternative.
 
 Both keys can also be migrated straight from an existing omp install:
 
@@ -192,6 +208,8 @@ Set `PDEV_NEXUM_BASE_URL` to point the router at another gateway or a mock.
 | [`openspec-pi`](https://github.com/tobias-weiss-ai-xr/pi-openspec) + [`@fission-ai/openspec`](https://github.com/Fission-AI/OpenSpec) | spec-driven development: `/ospec`, `/opsx-*` prompts, official OpenSpec skills and the OpenSpec CLI itself |
 | [`billion-context-pi`](https://github.com/ranxianglei/billion-context-pi) | context compression: model-driven layered summaries with `compress`, `decompress`, `search_context` and a high prefix-cache hit rate |
 | pdev providers | `nexum` — the Dialagram router, live model discovery, `/login nexum` |
+| pdev minimax (native) | `minimax-api` — MiniMax Code's Anthropic-compatible provider: global/CN regions, multi-key pool with cooldown and retry probing, Retry-After tracking, relay headers, per-model context overrides, `/minimax` |
+| pdev mcode runtime (native) | `session_store`/`session_load`, runaway/repetition guard, `/goal`, `/btw`, `/review`, `/mcode` status |
 | Forge look | the `forge` theme (white with orange accents), the FORGE wordmark, spinner verbs, terminal title |
 | pdev playbooks | the MiniMax playbooks plugin ported to pi: `playbook-reader`, `playbook-author` and the three built-in playbooks |
 | pdev modes | six modes (chat, plan, dev, general, ops, secops) with Ctrl+Tab cycling, per-mode agent budgets and the bundled `pdev-*` agent types |
@@ -214,6 +232,77 @@ dependencies and loaded from the package's own `node_modules`, so
 * MiniMax itself is pi's built-in provider (`minimax`, direct API, `MINIMAX_API_KEY`);
   the bundle does not shadow it. MiniMax models the router fronts are reachable
   through `nexum` as well.
+
+### MiniMax API (mcode) provider
+
+`extensions/minimax.ts` adds `minimax-api`, an Anthropic-compatible provider
+ported from MiniMax Code. It uses the same global/CN endpoints as pi's built-in
+provider but adds mcode's BYOK behaviour:
+
+* **Regions and base URL** — `MINIMAX_REGION=global|cn`, or
+  `/minimax region global|cn`. `MINIMAX_BASE_URL` / `MINIMAX_API_BASE_URL` (or
+  `/minimax base-url <url>`) overrides the endpoint, e.g. for a relay.
+* **Multiple keys** — keys are collected in precedence order: stored
+  `/login minimax-api` key, `MINIMAX_API_KEYS`, `MINIMAX_API_KEY`, then
+  `pdev.json` `minimax.apiKeys`. Duplicates are dropped and `${ENV_VAR}`
+  references resolve from the environment. Refused keys (401/403), quota
+  errors (402, quota-worded 429/5xx) and rate limits (429) rest in an in-memory
+  pool with exponential backoff; the pool rotates to the next healthy key,
+  probes the earliest resting one when all are resting, and honours
+  `Retry-After` / `retry-after-ms` / HTTP-date reset headers when longer than
+  the fallback cooldown.
+* **Relay headers** — `MINIMAX_RELAY_HEADERS` (JSON object) and
+  `minimax.relayHeaders` in `pdev.json` are applied to outgoing `minimax`,
+  `minimax-cn` and `minimax-api` requests.
+* **Context overrides** — `minimax.modelContextLimits` in `pdev.json` (or
+  `/minimax limit <modelId> <tokens>`) changes a model's context window.
+
+```
+/minimax                         show provider status, keys, rests, last response
+/minimax keys list
+/minimax keys add <key> [name]
+/minimax keys remove <id|name|index>
+/minimax keys clear
+/minimax region global|cn
+/minimax base-url <url|default>
+/minimax header <name> <value|->   add/remove a relay header
+/minimax limit <modelId> <tokens|0>
+```
+
+The key pool is in memory per pi process. Retry/rate-limit status is tracked
+from provider responses and shown by `/minimax` and `/mcode`; pi itself still
+owns the actual request retry loop.
+
+## mcode runtime features
+
+`extensions/mcode.ts` ports a pragmatic subset of MiniMax Code's runtime ideas
+as native pi extensions:
+
+* **Session store/load** — tools `session_store` and `session_load` keep named
+  JSON values out of prompt history and persist them as custom session entries
+  so they survive reload/resume.
+* **Runaway guard** — watches a run for identical tool calls with identical
+  arguments, repeated identical results, repeated error families (numbers and
+  ids normalised) and A-B-A-B action cycles. At the threshold (default 3,
+  `mcode.guardAfterOccurrences` in `pdev.json`, `0` disables) it sends a
+  steering reminder instead of silently looping. Signals are listed by
+  `/mcode`.
+* **`/goal <tokens> <objective>`** — bounded autonomous objective with a token
+  budget (`80k`, `1m`, or a plain number; default `mcode.defaultGoalBudget`).
+  The active goal is added to the system prompt, usage is tracked from
+  assistant responses, a warning fires at 75%, and the budget exhaustion stops
+  the run with a steering message. `/goal off` clears it.
+* **`/btw <question>`** — side question answered against a compact excerpt of
+  the current conversation without adding to the main transcript (single
+  model completion, no tools).
+* **`/review`** — asks the current model to review the local git diff against
+  `HEAD`.
+* **`/mcode`** — runtime status: guard counters/signals, active goal, session
+  store size, MiniMax key pool and last retry-after state.
+
+Not ported verbatim: mcode's PTC `run_code` sandbox and script cache, its
+media/413 recovery and the full multi-provider compaction pipeline. Pi's own
+built-in tools/compaction and `billion-context-pi` cover those instead.
 
 Model roles:
 
@@ -325,6 +414,13 @@ pdev install   # the command that installs this bundle into pi
 * The playbooks plugin is a port of the MiniMax plugin; the playbooks themselves
   are unchanged, except for `mcode-to-pi-session-migration`, which is new: it
   migrates MiniMax Code conversations into native pi sessions.
+* The MiniMax API provider and mcode runtime extensions are native
+  reimplementations of ideas from
+  [`MiniMax-AI/minimax-code`](https://github.com/MiniMax-AI/minimax-code) (MIT);
+  see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+* `pi/` is a git submodule for the `algochad/pi` fork. The plugin runs against
+  the installed pi 1.8.0; the submodule is reference source for the fork, not a
+  build dependency of the npm package.
 * `billion-context-pi` is the in-process variant of billion-context (no proxy to
   start). Its native proxy mode (`bili plugin install pi`) is mutually exclusive
   with it — both active means double compression, so the bundle ships only the
@@ -332,5 +428,6 @@ pdev install   # the command that installs this bundle into pi
 
 ## License
 
-MIT for the pdev code. The bundled plugins keep their own licenses — see
+MIT for the cast-iron/pdev code. The bundled plugins and the MiniMax Code
+inspired modules keep their upstream licenses and attribution — see
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

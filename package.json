@@ -1,7 +1,7 @@
 {
   "name": "pdev",
   "version": "1.0.0",
-  "description": "Forge — one pi plugin that bundles the whole toolchain: subagents, plan mode, MCP, codemode, ponytail, OpenSpec, the Nexum/Dialagram router with MiniMax on top of it, the playbooks plugin, and the Forge look.",
+  "description": "cast-iron — Forge, one pi plugin bundling subagents, plan mode, MCP, codemode, ponytail, OpenSpec, the Nexum/Dialagram router, the MiniMax API provider with multi-key rotation, mcode runtime features (session store, runaway guard, /goal, /btw, /review) and the Forge look.",
   "type": "module",
   "license": "MIT",
   "keywords": [
@@ -9,7 +9,10 @@
     "pi",
     "pi-coding-agent",
     "pdev",
+    "cast-iron",
     "forge",
+    "minimax",
+    "mcode",
     "plugins",
     "bundle"
   ],
@@ -23,6 +26,8 @@
   "pi": {
     "extensions": [
       "./extensions/providers.ts",
+      "./extensions/minimax.ts",
+      "./extensions/mcode.ts",
       "./extensions/forge-look.ts",
       "./extensions/pdev.ts",
       "./extensions/modes.ts",
@@ -74,14 +79,15 @@
     "typebox": "*"
   },
   "devDependencies": {
-    "@earendil-works/pi-ai": "1.10.0",
-    "@earendil-works/pi-agent-core": "1.10.0",
-    "@earendil-works/pi-coding-agent": "1.10.0",
-    "@earendil-works/pi-tui": "1.10.0",
+    "@earendil-works/pi-agent-core": "1.8.0",
+    "@earendil-works/pi-ai": "1.8.0",
+    "@earendil-works/pi-coding-agent": "1.8.0",
+    "@earendil-works/pi-tui": "1.8.0",
     "typescript": "^5.9.2"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
     "doctor": "node bin/pdev.mjs doctor"
   },
   "files": [
@@ -91,6 +97,7 @@
     "playbooks",
     "agents",
     "bin",
+    "tests",
     "README.md",
     "LICENSE",
     "CHANGELOG.md",

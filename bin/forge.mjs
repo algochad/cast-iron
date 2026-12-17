@@ -13,7 +13,8 @@
 import { spawn } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const agentDir = process.env.PI_CODING_AGENT_DIR || join(homedir(), ".pi", "agent");
 const settingsPath = join(agentDir, "settings.json");
@@ -31,7 +32,12 @@ function readSettings() {
 function bundleRegistered() {
 	const settings = readSettings();
 	const packages = settings.packages ?? [];
-	return packages.some((entry) => typeof entry === "string" && entry.includes("pdev"));
+	const root = dirname(dirname(fileURLToPath(import.meta.url)));
+	return packages.some(
+		(entry) =>
+			typeof entry === "string" &&
+			(entry.includes("pdev") || entry.includes("cast-iron") || resolve(agentDir, entry) === resolve(root)),
+	);
 }
 
 /**
@@ -53,8 +59,8 @@ function ensureQuietStartup() {
 const helpRequested = args.includes("--help") || args.includes("-h") || args.includes("--version");
 
 if (!bundleRegistered() && !helpRequested) {
-	console.error("forge: the pdev bundle is not registered in " + settingsPath);
-	console.error("        install it with: pi install <path-to-pdev>");
+	console.error("forge: the pdev/cast-iron bundle is not registered in " + settingsPath);
+	console.error("        install it with: pi install <path-to-cast-iron>");
 	process.exit(1);
 }
 

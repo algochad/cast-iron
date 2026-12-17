@@ -3,6 +3,25 @@
 
 ### Added
 
+- Native MiniMax API provider (`minimax-api`) ported from MiniMax Code:
+  Anthropic-compatible global/CN endpoints with base URL override, multi-key
+  pool with cooldown/exponential backoff and retry probing, key-failure
+  attribution, Retry-After / retry-after-ms / HTTP-date parsing, relay headers
+  on `minimax`/`minimax-cn`/`minimax-api`, per-model context-window overrides,
+  and the `/minimax` management command.
+- Native mcode runtime extension: `session_store` / `session_load` tools
+  persisted as custom session entries, runaway/repetition guard (repeated
+  action, repeated result, repeated error family, A-B-A-B cycle) with steering
+  reminders, `/goal` token-budgeted objective, `/btw` side questions, `/review`
+  git diff review, and `/mcode` status.
+- `tests/` with `npm test` coverage for MiniMax key pool rotation, failure
+  classification, retry-after parsing, region/header resolution, model
+  catalog overrides and runaway-guard detection.
+- `forge`, `pdev` CLI and `pdev doctor` recognise the `cast-iron` checkout path
+  as an installed bundle.
+- Dev dependencies pinned to pi 1.8.0 (matching the packaged pi) and the
+  `algochad/pi` fork added as the `pi/` git submodule.
+
 - Ctrl+Tab cycles through the pdev modes; `/pdev-mode <id>` still jumps
   directly.
 - Per-mode agent budgets with live enforcement: plan gets 3 search agents,

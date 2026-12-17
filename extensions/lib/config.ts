@@ -40,6 +40,29 @@ export interface PdevModeConfig {
 	agents?: Record<string, PdevModeAgentConfig>;
 }
 
+export interface PdevMinimaxKeyConfig {
+	key: string;
+	name?: string;
+	enabled?: boolean;
+}
+
+/** MiniMax API (mcode) provider settings. */
+export interface PdevMinimaxConfig {
+	region?: "global" | "cn";
+	baseUrl?: string;
+	apiKeys?: Array<string | PdevMinimaxKeyConfig>;
+	relayHeaders?: Record<string, string>;
+	modelContextLimits?: Record<string, number>;
+}
+
+/** mcode runtime feature settings. */
+export interface PdevMcCodeConfig {
+	/** Runaway/repetition guard reminder threshold (default 3). 0 disables it. */
+	guardAfterOccurrences?: number;
+	/** Default token budget for `/goal` when omitted (default 100000). */
+	defaultGoalBudget?: number;
+}
+
 export interface PdevConfig {
 	/** Product name shown in the welcome box and the terminal title. */
 	brand?: string;
@@ -59,6 +82,10 @@ export interface PdevConfig {
 	modes?: Record<string, PdevModeConfig>;
 	/** Per-role model and effort. */
 	agents?: Record<string, PdevRoleConfig>;
+	/** MiniMax API provider settings (region, keys, relay headers, limits). */
+	minimax?: PdevMinimaxConfig;
+	/** mcode runtime features (runaway guard, goal defaults). */
+	mcode?: PdevMcCodeConfig;
 }
 
 export function configPath(): string {
