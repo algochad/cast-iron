@@ -3,6 +3,9 @@
 
 ### Added
 
+- Default product brand is now **CastIron**: welcome-box wordmark (with glyphs
+  for C/A/S/T/I/N), terminal title `✻ CastIron · <cwd>`, status bar and `/forge`
+  status output. `castiron` is a new launcher alias for `forge`.
 - Native MiniMax API provider (`minimax-api`) ported from MiniMax Code:
   Anthropic-compatible global/CN endpoints with base URL override, multi-key
   pool with cooldown/exponential backoff and retry probing, key-failure

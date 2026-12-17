@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * forge — pi, rebranded.
+ * castiron (forge) — pi, rebranded.
  *
- * Starts pi with the pdev bundle so the session shows the Forge branding:
+ * Starts pi with the pdev bundle so the session shows the CastIron branding:
  * welcome box, terminal title and theme.
  *
- *   forge              start a session
- *   forge "task"       start a session with a prompt
- *   forge --continue   any pi flag works
+ *   castiron              start a session
+ *   castiron "task"       start a session with a prompt
+ *   castiron --continue   any pi flag works
  */
 
 import { spawn } from "node:child_process";
@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 
 const agentDir = process.env.PI_CODING_AGENT_DIR || join(homedir(), ".pi", "agent");
 const settingsPath = join(agentDir, "settings.json");
-const brand = process.env.FORGE_BRAND || "Forge";
+const brand = process.env.CASTIRON_BRAND || process.env.FORGE_BRAND || "CastIron";
 const args = process.argv.slice(2);
 
 function readSettings() {
@@ -42,8 +42,8 @@ function bundleRegistered() {
 
 /**
  * pi prints its loaded skills, prompts and extensions at startup unless
- * quietStartup is on. Forge opens on its own banner instead, so the setting is
- * turned on once — an explicit choice by the user is left alone.
+ * quietStartup is on. CastIron opens on its own banner instead, so the setting
+ * is turned on once — an explicit choice by the user is left alone.
  */
 function ensureQuietStartup() {
 	const settings = readSettings();
@@ -59,7 +59,7 @@ function ensureQuietStartup() {
 const helpRequested = args.includes("--help") || args.includes("-h") || args.includes("--version");
 
 if (!bundleRegistered() && !helpRequested) {
-	console.error("forge: the pdev/cast-iron bundle is not registered in " + settingsPath);
+	console.error("castiron: the pdev/cast-iron bundle is not registered in " + settingsPath);
 	console.error("        install it with: pi install <path-to-cast-iron>");
 	process.exit(1);
 }

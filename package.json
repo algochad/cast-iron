@@ -18,7 +18,8 @@
   ],
   "bin": {
     "pdev": "./bin/pdev.mjs",
-    "forge": "./bin/forge.mjs"
+    "forge": "./bin/forge.mjs",
+    "castiron": "./bin/forge.mjs"
   },
   "engines": {
     "node": ">=22.19.0"

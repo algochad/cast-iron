@@ -46,12 +46,21 @@ const VERBS = [
  * always line up, whatever the word is.
  */
 const GLYPHS: Record<string, string[]> = {
+	A: [" █████ ", "██   ██", "███████", "██   ██", "██   ██", "██   ██"],
+	C: ["███████", "██     ", "██     ", "██     ", "██     ", "███████"],
+	E: ["███████", "██     ", "█████  ", "██     ", "██     ", "███████"],
 	F: ["███████", "██     ", "██████ ", "██     ", "██     ", "██     "],
+	G: ["███████", "██   ██", "██     ", "██  ███", "██   ██", "███████"],
+	I: ["███████", "  ██   ", "  ██   ", "  ██   ", "  ██   ", "███████"],
+	N: ["██   ██", "███  ██", "██ █ ██", "██  ███", "██   ██", "██   ██"],
 	O: ["███████", "██   ██", "██   ██", "██   ██", "██   ██", "███████"],
 	R: ["███████", "██   ██", "██████ ", "██  ██ ", "██   ██", "██    █"],
-	G: ["███████", "██   ██", "██     ", "██  ███", "██   ██", "███████"],
-	E: ["███████", "██     ", "█████  ", "██     ", "██     ", "███████"],
+	S: ["███████", "██     ", "███████", "     ██", "     ██", "███████"],
+	T: ["███████", "   ██  ", "   ██  ", "   ██  ", "   ██  ", "   ██  "],
 };
+
+/** Default product name shown in the wordmark, header and terminal title. */
+export const DEFAULT_BRAND = "CastIron";
 
 /** The wordmark rows, split into the first letter and the rest. */
 function wordmark(word: string): { head: string; tail: string }[] {
@@ -150,7 +159,8 @@ export default function forgeLook(pi: ExtensionAPI): void {
 			ctx.ui.notify("forge: the theme could not be applied (" + (themeResult.error ?? "unknown") + ")", "warning");
 		}
 
-		const brand = process.env.PDEV_BRAND ?? loadConfig().brand ?? "Forge";
+		const brand =
+			process.env.PDEV_BRAND ?? process.env.CASTIRON_BRAND ?? loadConfig().brand ?? DEFAULT_BRAND;
 		const title = loadConfig().title ?? brand;
 		ctx.ui.setHeader((_tui, headerTheme) =>
 			new WelcomeBox(headerTheme, [

@@ -16,6 +16,7 @@ import {
 } from "./lib/config";
 import { formatModelSpec } from "./lib/delegation";
 import { SUBAGENT_ROLES, budgetFor } from "./lib/agents";
+import { DEFAULT_BRAND } from "./forge-look";
 
 const BUNDLED = [
 	{ name: "@tintinweb/pi-subagents", what: "Claude Code style sub-agents and workflows" },
@@ -66,7 +67,9 @@ export default function pdevExtension(pi: ExtensionAPI): void {
 	pi.on("session_start", async (_event, ctx) => {
 		const bin = ensureOpenspecOnPath();
 		if (bin && ctx.hasUI) {
-			ctx.ui.setStatus("forge", ctx.ui.theme.fg("dim", "Forge"));
+			const brand =
+				process.env.PDEV_BRAND ?? process.env.CASTIRON_BRAND ?? loadConfig().brand ?? DEFAULT_BRAND;
+			ctx.ui.setStatus("forge", ctx.ui.theme.fg("dim", brand));
 		}
 	});
 
@@ -119,15 +122,17 @@ export default function pdevExtension(pi: ExtensionAPI): void {
 			}
 
 			const dependencies = packageJson().dependencies ?? {};
-			const lines: string[] = ["Forge bundle:"];
+			const brand =
+				process.env.PDEV_BRAND ?? process.env.CASTIRON_BRAND ?? config.brand ?? DEFAULT_BRAND;
+			const lines: string[] = [brand + " bundle:"];
 			for (const plugin of BUNDLED) {
 				lines.push("  • " + plugin.name + " — " + plugin.what + " (" + (dependencies[plugin.name] ?? "bundled") + ")");
 			}
-			lines.push("  • Forge providers — nexum (Dialagram router; MiniMax models the router fronts come with it)");
-			lines.push("  • Forge look — " + (config.look === "off" ? "off" : "on"));
-			lines.push("  • brand — " + (process.env.PDEV_BRAND ?? config.brand ?? "Forge"));
+			lines.push("  • providers — nexum (Dialagram router; MiniMax models the router fronts come with it), minimax-api");
+			lines.push("  • look — " + (config.look === "off" ? "off" : "on"));
+			lines.push("  • brand — " + brand);
 			const activeMode = config.mode ?? "dev";
-			lines.push("  • Forge mode — " + activeMode);
+			lines.push("  • mode — " + activeMode);
 			lines.push("  • ponytail — " + (readPonytailDefaultMode() ?? "full (ponytail default)"));
 
 			// Model roles: what each mode and agent role is bound to.

@@ -4,8 +4,8 @@ One pi plugin that bundles the whole toolchain, so `pi` behaves like your
 Claude Code setup: sub-agents, plan mode, MCP, codemode, ponytail, OpenSpec,
 the Nexum (Dialagram) router, the native MiniMax API provider with multi-key
 rotation, the mcode runtime features ported to pi, the playbooks plugin, and
-the Forge look — a white-and-orange theme with the FORGE wordmark over the
-welcome box.
+the CastIron look — a white-and-orange theme with the CASTIRON wordmark over
+the welcome box.
 
 `cast-iron` is a fork of
 [`jhonburn-villamor/pdev`](https://github.com/jhonburn-villamor/pdev) targeting
@@ -15,8 +15,8 @@ the packaged pi 1.8.0. The `pi/` directory is a git submodule pointing at the
 bundle's own extensions are native TypeScript/JS under `extensions/`; the
 third-party plugins stay declared as npm dependencies.
 
-Start a session with `forge` and it comes up branded; `pi` works the same,
-just without the wordmark.
+Start a session with `castiron` (or its `forge` alias) and it comes up branded;
+`pi` works the same, just without the wordmark.
 
 ```bash
 pi install git:github.com/algochad/cast-iron   # from the cast-iron fork
@@ -27,6 +27,7 @@ git submodule update --init pi                 # optional: the pi fork source
 Put the helper commands on `PATH` (`~/.local/bin` is already on it):
 
 ```bash
+ln -sfn "$(pwd)/bin/forge.mjs" ~/.local/bin/castiron
 ln -sfn "$(pwd)/bin/forge.mjs" ~/.local/bin/forge
 ln -sfn "$(pwd)/bin/pdev.mjs"  ~/.local/bin/pdev
 ```
@@ -76,14 +77,15 @@ Disabling them explicitly in `~/.pi/agent/settings.json` silences it:
 { "extensions": ["-builtin:codemode", "-builtin:mcp"] }
 ```
 
-**Theme.** The Forge look applies the `forge` theme at startup — white text with
-orange accents — and pi persists that choice, replacing the previous
-`theme` value in `~/.pi/agent/settings.json`. Put `"theme": "omarchy-system"`
-back to revert, or run `/forge look off`.
+**Theme.** The CastIron look applies the `forge` theme at startup (the theme
+id stays `forge` for compatibility) — white text with orange accents — and pi
+persists that choice, replacing the previous `theme` value in
+`~/.pi/agent/settings.json`. Put `"theme": "omarchy-system"` back to revert, or
+run `/forge look off`.
 
 **Startup.** `"quietStartup": true` in the same file hides pi's list of loaded
-skills, prompts and extensions, so a session opens on the Forge banner alone.
-`forge` turns it on for you if it is not set.
+skills, prompts and extensions, so a session opens on the CastIron banner alone.
+`castiron`/`forge` turns it on for you if it is not set.
 
 ## Modes, agents and model roles
 
@@ -210,7 +212,7 @@ Set `PDEV_NEXUM_BASE_URL` to point the router at another gateway or a mock.
 | pdev providers | `nexum` — the Dialagram router, live model discovery, `/login nexum` |
 | pdev minimax (native) | `minimax-api` — MiniMax Code's Anthropic-compatible provider: global/CN regions, multi-key pool with cooldown and retry probing, Retry-After tracking, relay headers, per-model context overrides, `/minimax` |
 | pdev mcode runtime (native) | `session_store`/`session_load`, runaway/repetition guard, `/goal`, `/btw`, `/review`, `/mcode` status |
-| Forge look | the `forge` theme (white with orange accents), the FORGE wordmark, spinner verbs, terminal title |
+| CastIron look | the `forge` theme (white with orange accents), the CASTIRON wordmark, spinner verbs, terminal title |
 | pdev playbooks | the MiniMax playbooks plugin ported to pi: `playbook-reader`, `playbook-author` and the three built-in playbooks |
 | pdev modes | six modes (chat, plan, dev, general, ops, secops) with Ctrl+Tab cycling, per-mode agent budgets and the bundled `pdev-*` agent types |
 | pdev model roles | `/conf` binds a model and an effort level to the session, a mode or an agent role; `/effort` sets the effort alone |
@@ -340,11 +342,12 @@ The mode is remembered in `~/.pi/agent/pdev.json`. In `chat` and `plan` the
 edit, write and shell tools are removed from the model and anything that slips
 through is blocked, so the agent cannot modify the machine.
 
-## The Forge look
+## The CastIron look
 
-* the `forge` theme: white text with orange accents (the old
-  `claude-code` themes ship along as alternates)
-* the FORGE wordmark in the welcome box — orange F, white letters, orange frame
+* the `forge` theme id: white text with orange accents (the old `claude-code`
+  themes ship along as alternates)
+* the CASTIRON wordmark in the welcome box — orange C, white letters, orange frame
+* the terminal title reads `✻ CastIron · <cwd>` by default
 * the ✻ spinner with rotating verbs, the terminal title, the hidden thinking label
 
 ```
@@ -375,25 +378,28 @@ openspec init --tools pi   # in a project that should use spec-driven developmen
 Set `PDEV_OPENSPEC=global` (or `"openspec": { "preferGlobalCli": true }` in
 `pdev.json`) to prefer a globally installed CLI.
 
-## Forge — pi, rebranded
+## CastIron — pi, rebranded
 
-The bundle brands the session as **Forge**: the welcome box, the terminal title
-and the theme all say Forge.
+The bundle brands the session as **CastIron**: the welcome box, the terminal
+title and the status bar say CastIron.
 
 ```bash
-forge              # start a session
-forge "fix the build"
-forge --continue
+castiron              # start a session
+castiron "fix the build"
+castiron --continue
+forge                 # backward-compatible alias
 ```
 
-`forge` is a launcher around `pi`; it sets the brand and refuses to start when
-the bundle is not registered in pi's settings. Rename it with:
+`castiron` (and `forge`) is a launcher around `pi`; it sets the brand and
+refuses to start when the bundle is not registered in pi's settings. Rename it
+with:
 
 ```
 /pdev brand MyAgent
 ```
 
-The brand lives in `~/.pi/agent/pdev.json` (`"brand": "Forge"`).
+The brand lives in `~/.pi/agent/pdev.json` (`"brand": "CastIron"` by default;
+`CASTIRON_BRAND` or `PDEV_BRAND` overrides it for one launch).
 
 ## The pdev CLI
 
