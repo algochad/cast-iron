@@ -3,7 +3,7 @@
 One pi plugin that bundles the whole toolchain, so `pi` behaves like your
 Claude Code setup: sub-agents, plan mode, MCP, codemode, ponytail, OpenSpec,
 the Nexum (Dialagram) router with MiniMax on top of it, the playbooks plugin,
-and the Forge look — a white-and-blue-and-orange theme with the FORGE
+and the Forge look — a white-and-orange theme with the FORGE
 wordmark over the welcome box.
 
 Start a session with `forge` and it comes up branded; `pi` works the same,
@@ -192,7 +192,7 @@ Set `PDEV_NEXUM_BASE_URL` to point the router at another gateway or a mock.
 | [`openspec-pi`](https://github.com/tobias-weiss-ai-xr/pi-openspec) + [`@fission-ai/openspec`](https://github.com/Fission-AI/OpenSpec) | spec-driven development: `/ospec`, `/opsx-*` prompts, official OpenSpec skills and the OpenSpec CLI itself |
 | [`billion-context-pi`](https://github.com/ranxianglei/billion-context-pi) | context compression: model-driven layered summaries with `compress`, `decompress`, `search_context` and a high prefix-cache hit rate |
 | pdev providers | `nexum` — the Dialagram router, live model discovery, `/login nexum` |
-| Forge look | the `forge` theme (white, blue and orange), the FORGE wordmark, spinner verbs, terminal title |
+| Forge look | the `forge` theme (white with orange accents), the FORGE wordmark, spinner verbs, terminal title |
 | pdev playbooks | the MiniMax playbooks plugin ported to pi: `playbook-reader`, `playbook-author` and the three built-in playbooks |
 | pdev modes | six modes (chat, plan, dev, general, ops, secops) with Ctrl+Tab cycling, per-mode agent budgets and the bundled `pdev-*` agent types |
 | pdev model roles | `/conf` binds a model and an effort level to the session, a mode or an agent role; `/effort` sets the effort alone |
