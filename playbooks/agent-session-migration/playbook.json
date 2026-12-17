@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "agent-session-migration",
+  "title": "Migrate Codex and oh-my-pi conversations into native MiniMax Code sessions",
+  "version": "1.0.0",
+  "technique": "migration",
+  "status": "stable",
+  "requires": [
+    "node >= 18",
+    "bash",
+    "sqlite3"
+  ],
+  "applies_to": [
+    "minimax-code"
+  ],
+  "tags": [
+    "migration",
+    "codex",
+    "omp",
+    "sessions"
+  ],
+  "entry": "PLAYBOOK.md",
+  "files": [
+    {
+      "path": "scripts/migrate.sh",
+      "kind": "script",
+      "purpose": "one-shot driver: convert both sources, validate, print the apply command"
+    },
+    {
+      "path": "scripts/convert-codex-to-mcode.mjs",
+      "kind": "script",
+      "purpose": "Codex rollouts to a session bundle"
+    },
+    {
+      "path": "scripts/convert-omp-to-mcode.mjs",
+      "kind": "script",
+      "purpose": "oh-my-pi sessions to a session bundle"
+    },
+    {
+      "path": "scripts/install.mjs",
+      "kind": "script",
+      "purpose": "apply a bundle to a v2 data directory (additive, duplicate-safe, --refresh)"
+    },
+    {
+      "path": "scripts/install.sh",
+      "kind": "script",
+      "purpose": "user-facing apply wrapper with a running-app guard"
+    },
+    {
+      "path": "scripts/verify.mjs",
+      "kind": "script",
+      "purpose": "read-only check of an installed import"
+    },
+    {
+      "path": "scripts/rollback.mjs",
+      "kind": "script",
+      "purpose": "remove an installed import"
+    },
+    {
+      "path": "scripts/refile-workspace.mjs",
+      "kind": "script",
+      "purpose": "move a conversation to another workspace"
+    },
+    {
+      "path": "scripts/backfill-import-keys.mjs",
+      "kind": "script",
+      "purpose": "give already-installed conversations their source identity"
+    },
+    {
+      "path": "scripts/make-scratch-store.mjs",
+      "kind": "script",
+      "purpose": "create a scratch store whose schema the app itself wrote"
+    },
+    {
+      "path": "scripts/probe-acp.mjs",
+      "kind": "script",
+      "purpose": "drive the app over ACP to list and load conversations"
+    },
+    {
+      "path": "references/format-reference.md",
+      "kind": "reference",
+      "purpose": "the MiniMax Code v2 session format, field by field"
+    }
+  ],
+  "steps": [
+    "preflight",
+    "convert",
+    "validate",
+    "hand-off",
+    "verify"
+  ],
+  "verification": {
+    "command": "node scripts/verify.mjs <v2-dir>",
+    "expect": "imported ok: N, failed: 0 and no duplicate source conversations"
+  }
+}

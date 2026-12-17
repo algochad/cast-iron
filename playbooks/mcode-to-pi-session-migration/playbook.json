@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "mcode-to-pi-session-migration",
+  "title": "Migrate MiniMax Code conversations into native pi sessions",
+  "version": "1.0.0",
+  "technique": "migration",
+  "status": "stable",
+  "requires": [
+    "node >= 18",
+    "bash",
+    "sqlite3"
+  ],
+  "applies_to": [
+    "pi",
+    "minimax-code"
+  ],
+  "tags": [
+    "migration",
+    "minimax-code",
+    "pi",
+    "sessions"
+  ],
+  "entry": "PLAYBOOK.md",
+  "files": [
+    {
+      "path": "scripts/inventory-mcode.mjs",
+      "kind": "script",
+      "purpose": "read-only preflight: list the conversations that can be migrated and why the others cannot"
+    },
+    {
+      "path": "scripts/convert-mcode-to-pi.mjs",
+      "kind": "script",
+      "purpose": "MiniMax Code conversations to a bundle of pi session files"
+    },
+    {
+      "path": "scripts/install.sh",
+      "kind": "script",
+      "purpose": "user-facing apply into a pi agent directory, with a running-pi guard and a receipt"
+    },
+    {
+      "path": "scripts/verify.mjs",
+      "kind": "script",
+      "purpose": "read-only check of an installed import, optionally exporting each session through pi itself"
+    },
+    {
+      "path": "scripts/rollback.mjs",
+      "kind": "script",
+      "purpose": "remove an installed import, touching only the files it created"
+    },
+    {
+      "path": "references/format-reference.md",
+      "kind": "reference",
+      "purpose": "the pi session file format and the MiniMax Code source format, field by field"
+    }
+  ],
+  "steps": [
+    "preflight",
+    "convert",
+    "validate",
+    "hand-off",
+    "verify"
+  ],
+  "verification": {
+    "command": "node scripts/verify.mjs --agent-dir <agent-dir> --bundle <bundle>",
+    "expect": "migrated ok: N, failed: 0 and no duplicate source conversations"
+  }
+}

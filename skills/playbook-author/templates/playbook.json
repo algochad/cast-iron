@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "<directory-name>",
+  "title": "<one line>",
+  "version": "0.1.0",
+  "technique": "<category>",
+  "status": "draft",
+  "requires": [],
+  "applies_to": [],
+  "tags": [],
+  "entry": "PLAYBOOK.md",
+  "files": [
+    { "path": "scripts/example.mjs", "kind": "script", "purpose": "<one line>" }
+  ],
+  "steps": ["preflight", "run", "verify"],
+  "verification": {
+    "command": "node scripts/example.mjs --help",
+    "expect": "<what a passing run prints>"
+  }
+}

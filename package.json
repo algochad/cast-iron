@@ -1,0 +1,99 @@
+{
+  "name": "pdev",
+  "version": "1.0.0",
+  "description": "Forge — one pi plugin that bundles the whole toolchain: subagents, plan mode, MCP, codemode, ponytail, OpenSpec, the Nexum/Dialagram router with MiniMax on top of it, the playbooks plugin, and the Forge look.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "pi-package",
+    "pi",
+    "pi-coding-agent",
+    "pdev",
+    "forge",
+    "plugins",
+    "bundle"
+  ],
+  "bin": {
+    "pdev": "./bin/pdev.mjs",
+    "forge": "./bin/forge.mjs"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "pi": {
+    "extensions": [
+      "./extensions/providers.ts",
+      "./extensions/forge-look.ts",
+      "./extensions/pdev.ts",
+      "./extensions/modes.ts",
+      "./extensions/conf.ts",
+      "./extensions/effort.ts",
+      "./node_modules/@tintinweb/pi-subagents/src/index.ts",
+      "./node_modules/pi-mcp-extension/src/index.ts",
+      "./node_modules/@boozedog/pi-codemode/dist/index.js",
+      "./node_modules/@narumitw/pi-plan-mode/dist/index.ts",
+      "./node_modules/@dietrichgebert/ponytail/pi-extension/index.js",
+      "./node_modules/openspec-pi/extensions/openspec.ts",
+      "./node_modules/billion-context-pi/dist/index.js"
+    ],
+    "skills": [
+      "./skills",
+      "./node_modules/@tintinweb/pi-subagents/skills",
+      "./node_modules/@dietrichgebert/ponytail/skills",
+      "./node_modules/openspec-pi/skills"
+    ],
+    "prompts": [
+      "./node_modules/openspec-pi/prompts"
+    ],
+    "themes": [
+      "./themes/forge.json",
+      "./themes/claude-code.json",
+      "./themes/claude-code-light.json"
+    ],
+    "subagents": {
+      "agents": [
+        "./agents"
+      ]
+    }
+  },
+  "dependencies": {
+    "@boozedog/pi-codemode": "^0.5.1",
+    "@dietrichgebert/ponytail": "^5.4.0",
+    "@fission-ai/openspec": "^2.4.1",
+    "@narumitw/pi-plan-mode": "^0.66.2",
+    "@tintinweb/pi-subagents": "^0.27.0",
+    "billion-context-pi": "^0.1.83",
+    "openspec-pi": "^0.2.1",
+    "pi-mcp-extension": "^1.16.19"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-agent-core": "*",
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-ai": "1.10.0",
+    "@earendil-works/pi-agent-core": "1.10.0",
+    "@earendil-works/pi-coding-agent": "1.10.0",
+    "@earendil-works/pi-tui": "1.10.0",
+    "typescript": "^5.9.2"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "doctor": "node bin/pdev.mjs doctor"
+  },
+  "files": [
+    "extensions",
+    "themes",
+    "skills",
+    "playbooks",
+    "agents",
+    "bin",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "THIRD-PARTY-NOTICES.md"
+  ]
+}

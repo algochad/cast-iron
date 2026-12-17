@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "id": "ado-review-time-log",
+  "title": "Log Azure DevOps review time from an agent without touching the user's browser",
+  "version": "1.4.0",
+  "technique": "browser-automation",
+  "status": "stable",
+  "requires": [
+    "node >= 22",
+    "bash",
+    "rsync",
+    "microsoft-edge",
+    "azure-devops signed-in browser profile"
+  ],
+  "applies_to": [
+    "azure-devops",
+    "microsoft-edge"
+  ],
+  "tags": [
+    "azure-devops",
+    "time-log",
+    "review",
+    "cdp",
+    "headless",
+    "edge"
+  ],
+  "entry": "PLAYBOOK.md",
+  "files": [
+    {
+      "path": "scripts/start-browser.sh",
+      "kind": "script",
+      "purpose": "copy the signed-in profile and launch a private headless Edge with a CDP endpoint"
+    },
+    {
+      "path": "scripts/stop-browser.sh",
+      "kind": "script",
+      "purpose": "stop that instance (matched on --user-data-dir) and delete the scratch copy"
+    },
+    {
+      "path": "scripts/audit.mjs",
+      "kind": "script",
+      "purpose": "read-only: stories in a target state, their Review tasks, timelines, and orphaned tasks"
+    },
+    {
+      "path": "scripts/stories-without-review.mjs",
+      "kind": "script",
+      "purpose": "read-only: the stories that have no Review task, and the Review tasks that carry no time"
+    },
+    {
+      "path": "scripts/read-logs.mjs",
+      "kind": "script",
+      "purpose": "read-only: the Time Log entries of the given work items"
+    },
+    {
+      "path": "scripts/write-logs.mjs",
+      "kind": "script",
+      "purpose": "add Review entries from a plan file; idempotent, with --dry-run"
+    },
+    {
+      "path": "scripts/assign.mjs",
+      "kind": "script",
+      "purpose": "assign work items to the signed-in user or a named person; identity resolved from Azure DevOps, nothing else changed"
+    },
+    {
+      "path": "scripts/create-story.mjs",
+      "kind": "script",
+      "purpose": "create User Stories from a spec file; assignee resolved from Azure DevOps, duplicate-title guard, field-by-field read-back, fallbacks for an ambiguous identity and for tag-creation permissions, and --verify-id to re-check an existing story without writing"
+    },
+    {
+      "path": "scripts/set-parent.mjs",
+      "kind": "script",
+      "purpose": "link a task to its parent story through the hierarchy relation; refuses a task that already has a different parent"
+    },
+    {
+      "path": "scripts/create-task.mjs",
+      "kind": "script",
+      "purpose": "create work items under a story - the Build / Unit Testing / Review trio - inheriting the parent area and iteration, with the assignee taken from the parent story or resolved from Azure DevOps, an optional estimate, and a duplicate-title guard"
+    },
+    {
+      "path": "scripts/set-states.mjs",
+      "kind": "script",
+      "purpose": "move work items to a state, changing nothing else; validated and verified"
+    },
+    {
+      "path": "scripts/verify-logs.mjs",
+      "kind": "script",
+      "purpose": "read-only: reconcile the extension ledger, daily totals and work item fields"
+    },
+    {
+      "path": "scripts/lib/cdp.mjs",
+      "kind": "library",
+      "purpose": "CDP client, cross-origin frame attachment, robust table reads"
+    },
+    {
+      "path": "scripts/lib/ado.mjs",
+      "kind": "library",
+      "purpose": "REST helpers: WIQL, work items and relations, state timelines, guarded state patches"
+    },
+    {
+      "path": "references/private-browser.md",
+      "kind": "reference",
+      "purpose": "why a copied profile in headless Edge is the only workable route, and how to drive it"
+    },
+    {
+      "path": "references/ado-rest.md",
+      "kind": "reference",
+      "purpose": "the Azure DevOps REST surface: WIQL, relations, revision history, state-change dates, patching"
+    },
+    {
+      "path": "references/time-log-extension.md",
+      "kind": "reference",
+      "purpose": "the Time Log extension: tabs, form, save routine, delete path, ledger, async behaviours"
+    },
+    {
+      "path": "references/review-workflow.md",
+      "kind": "reference",
+      "purpose": "the review workflow end to end, scheduling rules, writing and verification"
+    },
+    {
+      "path": "references/case-study.md",
+      "kind": "reference",
+      "purpose": "a complete run with the real numbers, two corrections and crash recovery"
+    },
+    {
+      "path": "references/assignment-spread.md",
+      "kind": "reference",
+      "purpose": "distributing a batch of stories across developers: reading relatedness out of the content, resolving two accounts with one display name, and re-reading a board that moves while you plan"
+    },
+    {
+      "path": "references/session-findings.md",
+      "kind": "reference",
+      "purpose": "the previous session's per-project audit findings and the agreed rule set, as a dated snapshot"
+    },
+    {
+      "path": "references/testing.md",
+      "kind": "reference",
+      "purpose": "how this bundle was tested against a live organisation, and the output it produced"
+    }
+  ],
+  "steps": [
+    "preflight",
+    "start-private-browser",
+    "audit",
+    "propose",
+    "write",
+    "verify",
+    "cleanup"
+  ],
+  "verification": {
+    "command": "scripts/verify-logs.mjs --org <org> --project <project> --ids <ids> --user <name>",
+    "expect": "one entry per approved entry, completedWork equal to the summed minutes, and the intended state on every item that was moved"
+  }
+}
